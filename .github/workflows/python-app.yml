@@ -1,0 +1,33 @@
+﻿name: Python CI & Previous Labs
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pytest-cov coverage
+
+      - name: Run pytest on lab_4
+        run: |
+          pytest lab_4/ -v
+
+      - name: Run coverage on lab_3
+        run: |
+          pytest lab_3/ --cov=lab_3 --cov-branch --cov-report=term-missing -v

@@ -1,0 +1,44 @@
+﻿name: Scheduled & Manual Workflow
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_mode:
+        description: "Режим запуску (вкажіть 'custom', щоб виконати додатковий крок)"
+        required: false
+        default: "Executer"
+        type: string
+  schedule:
+    - cron: "30 8 * * 1"
+
+jobs:
+  first_job:
+    name: Run First Job (Tests)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit and integration tests
+        run: |
+          pip install pytest
+          pytest lab_4/ -v
+
+      - name: Conditional step
+        if: github.event.inputs.run_mode != 'Executer'
+        run: |
+          echo "Запущено у кастомному режимі: ${{ github.event.inputs.run_mode }}"
+
+  second_job:
+    name: Run Second Job (Summary)
+    needs: first_job
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print completion message
+        run: |
+          echo "Обидва завдання завершено!"
